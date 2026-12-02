@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FinTrack — Personal Finance, clearly.</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═════════════ AUTH ═════════════ -->
+<section id="auth-screen" class="auth-shell">
+  <div class="auth-orbit orbit-a"></div><div class="auth-orbit orbit-b"></div>
+  <div class="auth-brand"><div class="brand-mark">↗</div><div><strong>FinTrack</strong><small>Personal finance, clearly.</small></div></div>
+
+  <div id="login-panel" class="auth-card">
+    <span class="eyebrow">Your money cockpit</span>
+    <h1>Welcome back.</h1>
+    <p class="muted">See the full picture, then make your next move with confidence.</p>
+    <div class="demo-note"><b>Demo account</b><br>demo@fintrack.com · Demo@1234</div>
+    <div id="login-error" class="form-error hidden"></div>
+    <label>Email<input id="login-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label>Password<input id="login-password" type="password" autocomplete="current-password" placeholder="Your password"></label>
+    <button id="login-btn" class="btn primary" onclick="handleLogin()">Sign in <span>→</span></button>
+    <p class="switch">New to FinTrack? <button onclick="showSignup()">Create an account</button></p>
+  </div>
+
+  <div id="signup-panel" class="auth-card hidden">
+    <span class="eyebrow">Start in a minute</span>
+    <h1>Build your money map.</h1>
+    <p class="muted">Create your account, then add your own numbers — or start with sample data to explore.</p>
+    <div id="signup-error" class="form-error hidden"></div>
+    <label>Full name<input id="signup-name" autocomplete="name" placeholder="e.g. Arjun Sharma"></label>
+    <label>Email<input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label>Password<input id="signup-password" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label>
+    <label>Confirm password<input id="signup-confirm" type="password" autocomplete="new-password" placeholder="Repeat your password"></label>
+    <label class="check"><input id="signup-sample" type="checkbox" checked> Start with sample data (you can clear it anytime)</label>
+    <button id="signup-btn" class="btn primary" onclick="handleSignup()">Create account <span>→</span></button>
+    <p class="switch">Already have an account? <button onclick="showLogin()">Sign in</button></p>
+  </div>
+  <button class="theme-pill" onclick="toggleTheme()">◐ <span id="auth-theme-label">Switch theme</span></button>
+</section>
+
+<!-- ═════════════ APP ═════════════ -->
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head"><div class="brand-mark small">↗</div><strong>Fin<span>Track</span></strong></div>
+    <nav>
+      <p class="nav-label">Workspace</p>
+      <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">⌂ <span>Overview</span></button>
+      <p class="nav-label">Your money</p>
+      <button class="nav-item" data-page="income" onclick="navigate('income')">＋ <span>Income</span></button>
+      <button class="nav-item" data-page="expenditure" onclick="navigate('expenditure')">− <span>Expenses</span></button>
+      <button class="nav-item" data-page="investments" onclick="navigate('investments')">↗ <span>Investments</span></button>
+      <p class="nav-label">Understand</p>
+      <button class="nav-item" data-page="analytics" onclick="navigate('analytics')">◌ <span>Analytics</span></button>
+      <button class="nav-item" data-page="data" onclick="navigate('data')">⇅ <span>Import / Export</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="mini-user"><div id="sidebar-avatar" class="avatar">A</div><div><b id="sidebar-name">Guest</b><small>Personal workspace</small></div></div>
+      <button class="side-action" onclick="toggleTheme()">◐ <span id="theme-label">Light mode</span></button>
+      <button class="side-action danger" onclick="handleLogout()">↪ Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div><p class="kicker">PERSONAL FINANCE</p><h2 id="topbar-title">Overview</h2></div>
+      <div class="top-actions">
+        <select id="year-select" onchange="onYearChange()" title="Year"></select>
+        <button class="icon-btn" onclick="openChat()">✦ <span>Ask FinTrack AI</span></button>
+        <div id="top-avatar" class="avatar">A</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page active">
+        <div class="hero">
+          <div><span class="eyebrow">LIVE SNAPSHOT · <span class="year-tag"></span></span><h1>Make your money<br><em>work harder.</em></h1><p>One calm view of what’s coming in, going out, and growing.</p></div>
+          <div class="hero-actions"><button class="btn primary" onclick="openEntry('expenditure')">＋ Quick add</button><button class="btn secondary" onclick="openChat()">✦ Ask about my numbers</button></div>
+        </div>
+        <div id="dash-empty" class="empty-banner hidden"></div>
+        <div id="dash-kpis" class="kpi-grid six"></div>
+        <div class="charts-grid">
+          <div class="panel"><div class="panel-head"><div><span class="eyebrow">CASH FLOW</span><h3>Income vs. outflow</h3></div><span class="live-dot">● Live from your data</span></div><div class="chart-wrap"><canvas id="dash-cashflow-chart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><div><span class="eyebrow">ALLOCATION</span><h3>Where it goes</h3></div></div><div class="chart-wrap"><canvas id="dash-pie-chart"></canvas></div></div>
+        </div>
+        <div class="panel insights-panel"><div class="panel-head"><div><span class="eyebrow">INSIGHTS</span><h3>What your numbers say</h3></div><button class="link-btn" onclick="openChat()">Explore with AI →</button></div><ul id="insight-list" class="insight-list"></ul></div>
+      </section>
+
+      <!-- Income -->
+      <section id="page-income" class="page">
+        <div class="page-heading"><div><span class="eyebrow">MONEY IN</span><h1>Income</h1><p>Track every source and see your earning momentum.</p></div><button class="btn primary compact" onclick="openEntry('income')">＋ Add income</button></div>
+        <div id="inc-kpis" class="kpi-grid four"></div>
+        <div class="charts-grid even">
+          <div class="panel"><div class="panel-head"><h3>Monthly income</h3></div><div class="chart-wrap"><canvas id="income-trend-chart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Month-over-month growth</h3></div><div class="chart-wrap"><canvas id="income-growth-chart"></canvas></div></div>
+        </div>
+        <div class="panel table-panel"><div class="panel-head"><h3>Income ledger</h3><div class="filters"><input class="search" placeholder="Search…" oninput="filterTable('income-tbody',this.value)"><select id="income-month" onchange="loadIncome()"></select></div></div>
+          <div class="table-wrap scroll"><table><thead><tr><th>Month</th><th>Date</th><th>Source</th><th>Amount</th><th>Growth</th><th></th></tr></thead><tbody id="income-tbody"></tbody></table></div></div>
+      </section>
+
+      <!-- Expenses -->
+      <section id="page-expenditure" class="page">
+        <div class="page-heading"><div><span class="eyebrow">MONEY OUT</span><h1>Expenses</h1><p>Understand your habits without judgment.</p></div><button class="btn primary compact" onclick="openEntry('expenditure')">＋ Add expense</button></div>
+        <div id="exp-kpis" class="kpi-grid four"></div>
+        <div class="charts-grid even">
+          <div class="panel"><div class="panel-head"><h3>Spending mix</h3></div><div class="chart-wrap"><canvas id="exp-pie-chart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Monthly spend</h3></div><div class="chart-wrap"><canvas id="exp-trend-chart"></canvas></div></div>
+        </div>
+        <div class="panel table-panel"><div class="panel-head"><h3>Category breakdown</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Category</th><th>Total</th><th>Share</th><th>Monthly avg</th></tr></thead><tbody id="exp-tbody"></tbody></table></div></div>
+        <div class="panel table-panel"><div class="panel-head"><h3>All transactions</h3><div class="filters"><input class="search" placeholder="Search…" oninput="filterTable('exp-tx-tbody',this.value)"><select id="expenditure-month" onchange="loadExpenses()"></select></div></div>
+          <div class="table-wrap scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="exp-tx-tbody"></tbody></table></div></div>
+      </section>
+
+      <!-- Investments -->
+      <section id="page-investments" class="page">
+        <div class="page-heading"><div><span class="eyebrow">MONEY GROWTH</span><h1>Investments</h1><p>See what your portfolio is doing over time.</p></div><button class="btn primary compact" onclick="openEntry('investments')">＋ Add holding</button></div>
+        <div id="inv-kpis" class="kpi-grid four"></div>
+        <div class="charts-grid even">
+          <div class="panel"><div class="panel-head"><h3>Portfolio allocation</h3></div><div class="chart-wrap"><canvas id="inv-pie-chart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Monthly investment flow</h3></div><div class="chart-wrap"><canvas id="inv-bar-chart"></canvas></div></div>
+        </div>
+        <div class="panel table-panel"><div class="panel-head"><h3>Holdings</h3><div class="filters"><input class="search" placeholder="Search…" oninput="filterTable('inv-tbody',this.value)"><select id="investments-month" onchange="loadInvestments()"></select></div></div>
+          <div class="table-wrap scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Invested</th><th>Current</th><th>P/L</th><th>Return</th><th></th></tr></thead><tbody id="inv-tbody"></tbody></table></div></div>
+      </section>
+
+      <!-- Analytics -->
+      <section id="page-analytics" class="page">
+        <div class="page-heading"><div><span class="eyebrow">THE BIG PICTURE</span><h1>Analytics</h1><p>Signals to help you make better decisions.</p></div><button class="btn secondary" onclick="openChat('Give me a full analysis of my finances')">✦ Explain these numbers</button></div>
+        <div id="an-kpis" class="kpi-grid six"></div>
+        <div class="charts-grid">
+          <div class="panel"><div class="panel-head"><h3>Annual overview — monthly trend</h3></div><div class="chart-wrap"><canvas id="an-line-chart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Fund distribution</h3></div><div class="chart-wrap"><canvas id="an-donut-chart"></canvas></div></div>
+        </div>
+        <div class="ratio-cards">
+          <div class="ratio-card"><span>Savings rate</span><b id="rat-savings">—</b><div class="progress"><i id="bar-savings"></i></div></div>
+          <div class="ratio-card"><span>Expense ratio</span><b id="rat-expense">—</b><div class="progress red"><i id="bar-expense"></i></div></div>
+          <div class="ratio-card"><span>Investment rate</span><b id="rat-invest">—</b><div class="progress blue"><i id="bar-invest"></i></div></div>
+          <div class="ratio-card"><span>Portfolio growth</span><b id="rat-growth">—</b><div class="progress purple"><i id="bar-growth"></i></div></div>
+        </div>
+        <div class="panel table-panel"><div class="panel-head"><h3>Month by month</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Invested</th><th>Left over</th></tr></thead><tbody id="an-tbody"></tbody></table></div></div>
+      </section>
+
+      <!-- Import / Export -->
+      <section id="page-data" class="page">
+        <div class="page-heading"><div><span class="eyebrow">YOUR DATA</span><h1>Import &amp; export</h1><p>Bring in any spreadsheet — columns are detected automatically.</p></div></div>
+        <div class="data-grid">
+          <div class="panel">
+            <div class="panel-head"><h3>Import a CSV</h3></div>
+            <p class="muted small">Export your bank statement or sheet as <b>.csv</b>. We look for columns such as <i>date, amount, category / source / name, type</i>. Dates like 2025-03-04, 04/03/2025 or 4 Mar 2025 and amounts like ₹12,500 all work.</p>
+            <label>This file contains
+              <select id="import-kind"><option value="auto">Mixed — detect using a “type” column (income / expense / investment)</option><option value="income">Only income</option><option value="expenditure">Only expenses</option><option value="investments">Only investments</option></select>
+            </label>
+            <label>CSV file<input id="import-file" type="file" accept=".csv,text/csv,text/plain"></label>
+            <div class="row-actions"><button class="btn primary compact" onclick="doImport()">Import file</button><button class="btn secondary compact" onclick="downloadTemplate()">Download sample template</button></div>
+            <div id="import-result" class="import-result hidden"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Export</h3></div>
+            <p class="muted small">Download everything you’ve recorded as CSV — open it in Excel or Google Sheets.</p>
+            <div class="row-actions wrap"><a class="btn secondary compact" href="/api/export?type=all">All data</a><a class="btn secondary compact" href="/api/export?type=income">Income</a><a class="btn secondary compact" href="/api/export?type=expenditure">Expenses</a><a class="btn secondary compact" href="/api/export?type=investments">Investments</a></div>
+            <div class="panel-head spaced"><h3>Manage data</h3></div>
+            <p class="muted small">Want a clean slate or something to explore? You can load sample data for a year, or delete everything you’ve added.</p>
+            <div class="row-actions wrap"><button class="btn secondary compact" onclick="loadSample()">Load sample data</button><button class="btn danger compact" onclick="clearData()">Delete all my data</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ═════════════ ADD / EDIT MODAL ═════════════ -->
+<div id="entry-modal" class="modal hidden" onclick="if(event.target===this)closeEntry()">
+  <form class="modal-card" id="entry-form" onsubmit="saveEntry(event)">
+    <div class="modal-head"><h3 id="entry-title">Add entry</h3><button type="button" onclick="closeEntry()">×</button></div>
+    <div id="entry-fields"></div>
+    <div id="entry-error" class="form-error hidden"></div>
+    <div class="row-actions end"><button type="button" class="btn secondary compact" onclick="closeEntry()">Cancel</button><button class="btn primary compact" id="entry-save">Save</button></div>
+  </form>
+</div>
+<datalist id="dl-cats"></datalist><datalist id="dl-sources"></datalist><datalist id="dl-types"></datalist>
+
+<!-- ═════════════ AI CHAT ═════════════ -->
+<button id="chat-fab" class="chat-fab hidden" onclick="openChat()" title="Ask FinTrack AI">✦</button>
+<aside id="chat-drawer" class="chat-drawer">
+  <div class="chat-head"><div><span class="eyebrow">FINTRACK AI · <span id="chat-mode">…</span></span><h3>Your money, explained.</h3></div><button onclick="closeChat()">×</button></div>
+  <div id="chat-messages" class="chat-messages"></div>
+  <div id="chat-chips" class="chat-chips"></div>
+  <form class="chat-input" onsubmit="sendChat(event)"><input id="chat-message" placeholder="Ask, or type “add expense 500 groceries”" autocomplete="off" maxlength="1000"><button>↑</button></form>
+  <small class="chat-disclaimer">AI insights are educational, not guaranteed financial advice.</small>
+</aside>
+<div id="toast" class="toast"></div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
